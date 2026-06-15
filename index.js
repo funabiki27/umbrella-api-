@@ -1,7 +1,7 @@
 const axios = require('axios');
 const functions = require('@google-cloud/functions-framework');
 
-functions.http('checkUmbrella', async (req, res) => {
+functions.http('checkumbrella', async (req, res) => {
   try {
     // 兵庫県の天気予報データ (280000.json) を取得
     const response = await axios.get('https://www.jma.go.jp/bosai/forecast/data/forecast/280000.json');
@@ -40,22 +40,18 @@ functions.http('checkUmbrella', async (req, res) => {
       maxPop = Math.max(...southernPopArea.pops.slice(0, 2).map(p => parseInt(p, 10) || 0));
     }
 
-    let needUmbrella = false;
-    let advice = "";
+    let conclusion = "";
     
-    // 判定ロジック
+    // 判定ロジックと結論の決定
     if (maxPop >= 50 || todayWeather.includes('雨') || todayWeather.includes('雪')) {
-      needUmbrella = true;
-      advice = "傘を持っていきましょう。";
+      conclusion = "今日は傘が必要です！忘れずに持っていきましょう。";
     } else if (maxPop >= 30 || todayWeather.includes('一時雨') || todayWeather.includes('所により')) {
-      needUmbrella = true;
-      advice = "念のため折りたたみ傘を持っておくと安心です。";
+      conclusion = "今日は念のため、折りたたみ傘を持っておくと安心です。";
     } else {
-      needUmbrella = false;
-      advice = "傘は必要ありません。いってらっしゃい！";
+      conclusion = "今日は傘は必要ありません！いってらっしゃい！";
     }
     
-    const message = `今日の神戸市灘区は、${todayWeather}の予報です。降水確率は最大で${maxPop}パーセントです。${advice}`;
+    const message = `${conclusion} 神戸市灘区は、${todayWeather}の予報で、降水確率は最大${maxPop}パーセントです。`;
     
     res.set('Content-Type', 'text/plain; charset=utf-8');
     res.status(200).send(message);
